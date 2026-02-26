@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Derivada en la Vida Real</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --charcoal: #2C2C2C;
+    --mid-gray: #6B6B6B;
+    --light-gray: #E8E4DC;
+    --orange: #E8700A;
+    --orange-light: #FDF0E3;
+    --orange-pale: #FFF8F0;
+    --green: #3A7D44;
+    --green-light: #EAF4EC;
+    --green-pale: #F4FAF5;
+    --blue: #1B6CA8;
+    --blue-light: #E3F0FA;
+    --blue-pale: #F2F8FD;
+    --accent-orange: #FF8C2A;
+    --accent-green: #52B069;
+    --accent-blue: #3A8FD6;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 40px rgba(0,0,0,0.14);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 64px 40px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, rgba(232,112,10,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(27,108,168,0.15) 0%, transparent 55%);
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent-orange);
+    border: 1px solid rgba(232,112,10,0.4);
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent-orange); }
+  .hero p {
+    font-size: 1.05rem; color: rgba(250,247,242,0.75);
+    max-width: 520px; margin: 0 auto 32px; line-height: 1.65;
+  }
+  .nav-pills {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .nav-pill {
+    padding: 10px 22px; border-radius: 30px;
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all 0.25s;
+    border: none; outline: none;
+  }
+  .nav-pill.orange { background: var(--orange); color: #fff; }
+  .nav-pill.green  { background: var(--green);  color: #fff; }
+  .nav-pill.blue   { background: var(--blue);   color: #fff; }
+  .nav-pill:hover  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  /* ── CASE CARD ── */
+  .case-card {
+    background: var(--warm-white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 56px;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+    scroll-margin-top: 24px;
+  }
+  .case-card:hover { box-shadow: var(--shadow-hover); }
+
+  .case-header {
+    padding: 28px 36px 24px;
+    display: flex; align-items: center; gap: 18px;
+    border-bottom: 1px solid var(--light-gray);
+  }
+  .case-header.orange { background: var(--orange-pale); }
+  .case-header.green  { background: var(--green-pale); }
+  .case-header.blue   { background: var(--blue-pale); }
+
+  .case-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+  .case-icon.orange { background: var(--orange-light); }
+  .case-icon.green  { background: var(--green-light); }
+  .case-icon.blue   { background: var(--blue-light); }
+
+  .case-header-text {}
+  .case-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .case-label.orange { color: var(--orange); }
+  .case-label.green  { color: var(--green); }
+  .case-label.blue   { color: var(--blue); }
+  .case-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem; font-weight: 700;
+    color: var(--charcoal); line-height: 1.2;
+  }
+
+  /* ── BODY ── */
+  .case-body { padding: 32px 36px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 28px; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── CHART ── */
+  .chart-wrap {
+    background: var(--cream);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    position: relative;
+  }
+  .chart-title {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--mid-gray); margin-bottom: 14px;
+  }
+  .chart-canvas-wrap { position: relative; height: 220px; }
+
+  /* ── CONTROL PANEL ── */
+  .control-panel {
+    background: var(--cream);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .control-title {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--mid-gray);
+  }
+
+  .slider-row { display: flex; flex-direction: column; gap: 8px; }
+  .slider-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.88rem; color: var(--charcoal);
+  }
+  .slider-value {
+    font-weight: 700; font-size: 0.9rem; padding: 2px 10px;
+    border-radius: 6px; color: #fff;
+  }
+  .sv-orange { background: var(--orange); }
+  .sv-green  { background: var(--green); }
+  .sv-blue   { background: var(--blue); }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; border-radius: 3px;
+    background: var(--light-gray); outline: none; cursor: pointer;
+  }
+  input[type=range].orange::-webkit-slider-thumb { background: var(--orange); }
+  input[type=range].green::-webkit-slider-thumb  { background: var(--green); }
+  input[type=range].blue::-webkit-slider-thumb   { background: var(--blue); }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    cursor: pointer; border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  /* ── METRIC CARDS ── */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  @media (max-width: 520px) { .metrics { grid-template-columns: 1fr 1fr; } }
+
+  .metric {
+    background: var(--cream);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .metric-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--mid-gray); margin-bottom: 4px; }
+  .metric-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .metric-unit { font-size: 0.72rem; color: var(--mid-gray); margin-top: 2px; }
+  .mv-orange { color: var(--orange); }
+  .mv-green  { color: var(--green); }
+  .mv-blue   { color: var(--blue); }
+
+  /* ── TANGENT INFO ── */
+  .tangent-box {
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 0.92rem; line-height: 1.5;
+  }
+  .tangent-box.orange { background: var(--orange-light); border-left: 4px solid var(--orange); }
+  .tangent-box.green  { background: var(--green-light);  border-left: 4px solid var(--green); }
+  .tangent-box.blue   { background: var(--blue-light);   border-left: 4px solid var(--blue); }
+  .tangent-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .tangent-text strong { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+
+  /* ── QUESTIONS ── */
+  .questions { display: flex; flex-direction: column; gap: 14px; }
+  .q-item {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--light-gray);
+  }
+  .q-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .q-header:hover { filter: brightness(0.97); }
+  .q-header.orange { background: var(--orange-light); }
+  .q-header.green  { background: var(--green-light); }
+  .q-header.blue   { background: var(--blue-light); }
+  .q-number {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .qn-orange { background: var(--orange); }
+  .qn-green  { background: var(--green); }
+  .qn-blue   { background: var(--blue); }
+  .q-question { font-weight: 600; font-size: 0.93rem; flex: 1; }
+  .q-arrow { font-size: 0.75rem; transition: transform 0.3s; color: var(--mid-gray); }
+  .q-arrow.open { transform: rotate(180deg); }
+  .q-answer {
+    padding: 0 18px; max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s;
+  }
+  .q-answer.open { max-height: 400px; padding: 14px 18px 18px; }
+  .q-answer p { font-size: 0.93rem; line-height: 1.65; color: var(--charcoal); }
+  .q-answer p + p { margin-top: 8px; }
+  .highlight {
+    display: inline; font-weight: 600;
+  }
+  .hl-orange { color: var(--orange); }
+  .hl-green  { color: var(--green); }
+  .hl-blue   { color: var(--blue); }
+
+  /* ── DERIV CONCEPT BOX ── */
+  .concept-box {
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    margin-top: 20px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .concept-box.orange { background: linear-gradient(135deg, var(--orange-light), #fff3e6); border: 1px solid rgba(232,112,10,0.2); }
+  .concept-box.green  { background: linear-gradient(135deg, var(--green-light), #edf7ef); border: 1px solid rgba(58,125,68,0.2); }
+  .concept-box.blue   { background: linear-gradient(135deg, var(--blue-light), #edf5fb); border: 1px solid rgba(27,108,168,0.2); }
+  .concept-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .concept-text h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; margin-bottom: 6px;
+  }
+  .concept-text p { font-size: 0.9rem; line-height: 1.6; color: var(--mid-gray); }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .section-divider span { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--mid-gray); white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--light-gray); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 32px 20px;
+    font-size: 0.82rem; color: var(--mid-gray);
+    border-top: 1px solid var(--light-gray);
+  }
+  footer strong { color: var(--charcoal); }
+
+  /* ── PLAY BUTTON ── */
+  .play-btn {
+    width: 100%; padding: 11px 0;
+    border-radius: var(--radius-sm);
+    border: none; cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.88rem; font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.25s;
+  }
+  .play-btn.orange { background: var(--orange); color: #fff; }
+  .play-btn.green  { background: var(--green);  color: #fff; }
+  .play-btn.blue   { background: var(--blue);   color: #fff; }
+  .play-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* ── FORMULA CHIP ── */
+  .formula-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--charcoal); color: var(--cream);
+    padding: 4px 12px; border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem; margin: 4px 0;
+  }
+
+  /* animate in */
+  .case-card { opacity: 0; transform: translateY(24px); animation: fadeUp 0.6s forwards; }
+  .case-card:nth-child(2) { animation-delay: 0.15s; }
+  .case-card:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<header class="hero">
+  <div class="hero-inner">
+    <span class="hero-tag">Cálculo Diferencial · Secundaria</span>
+    <h1>La <em>derivada</em> en la vida real</h1>
+    <p>Tres fenómenos cotidianos que muestran cómo el <strong>cambio instantáneo</strong> nos rodea — y por qué la derivada es la herramienta perfecta para medirlo.</p>
+    <div class="nav-pills">
+      <button class="nav-pill orange" onclick="scrollTo('caso-a')">🔶 Horno</button>
+      <button class="nav-pill green"  onclick="scrollTo('caso-b')">🌱 Planta</button>
+      <button class="nav-pill blue"   onclick="scrollTo('caso-c')">💧 Tanque</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- ═══════════════════════ CASO A ═══════════════════════ -->
+<article class="case-card" id="caso-a">
+  <div class="case-header orange">
+    <div class="case-icon orange">🔶</div>
+    <div class="case-header-text">
+      <div class="case-label orange">Caso A</div>
+      <div class="case-title">La temperatura de un horno que se calienta</div>
+    </div>
+  </div>
+  <div class="case-body">
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Tiempo</div>
+        <div class="metric-val mv-orange" id="a-time">0</div>
+        <div class="metric-unit">minutos</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Temperatura</div>
+        <div class="metric-val mv-orange" id="a-temp">20</div>
+        <div class="metric-unit">°C</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Tasa de cambio</div>
+        <div class="metric-val mv-orange" id="a-rate">—</div>
+        <div class="metric-unit">°C / min</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-wrap">
+        <div class="chart-title">Temperatura vs Tiempo</div>
+        <div class="chart-canvas-wrap"><canvas id="chartA"></canvas></div>
+      </div>
+      <div class="control-panel">
+        <div class="control-title">Panel de control</div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Tiempo (minutos)</span>
+            <span class="slider-value sv-orange" id="a-slider-val">0 min</span>
+          </div>
+          <input type="range" class="orange" id="sliderA" min="0" max="30" value="0" step="0.5"
+                 oninput="updateA(this.value)">
+        </div>
+        <button class="play-btn orange" id="btnA" onclick="togglePlay('A')">▶ Reproducir animación</button>
+        <div class="tangent-box orange" id="tangent-a">
+          <span class="tangent-icon">📐</span>
+          <div class="tangent-text">
+            <strong>Pendiente de la tangente (derivada)</strong>
+            <span id="tangent-a-text">Mueve el control para ver la tasa de cambio en ese instante.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Preguntas de análisis</span></div>
+    <div class="questions">
+      <div class="q-item">
+        <div class="q-header orange" onclick="toggleQ(this)">
+          <div class="q-number qn-orange">1</div>
+          <div class="q-question">¿En qué momento cambia más rápidamente la temperatura?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>La temperatura cambia <span class="highlight hl-orange">más rápidamente al inicio</span>, especialmente en los primeros 5 minutos. Al principio, la diferencia entre el horno frío y la resistencia caliente es enorme, por lo que el calor se transfiere muy velozmente.</p>
+          <p>Conforme el horno se acerca a su temperatura máxima (~250 °C), el cambio se vuelve cada vez más lento porque la diferencia de temperatura disminuye. Esto se puede ver en la curva: es <em>empinada al inicio</em> y se aplana hacia el final.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header orange" onclick="toggleQ(this)">
+          <div class="q-number qn-orange">2</div>
+          <div class="q-question">¿Podría ser útil medir el cambio en un momento específico? ¿Por qué?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>¡Sí, muy útil! Por ejemplo, si una receta indica que debes ingresar el pastel cuando el horno está <em>alcanzando exactamente 180 °C y aún subiendo a razón de 5 °C/min</em>, necesitas saber la tasa de cambio en ese instante exacto, no un promedio de toda la sesión.</p>
+          <p>En la industria alimentaria y en hornos de cerámica, controlar la <span class="highlight hl-orange">velocidad de calentamiento en cada instante</span> evita que los materiales se dañen o quemen.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header orange" onclick="toggleQ(this)">
+          <div class="q-number qn-orange">3</div>
+          <div class="q-question">¿Qué elementos relacionan esta situación con la derivada?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>La temperatura sigue la función <span class="formula-chip">T(t) = 250 − 230·e^(−0.15t)</span>. La derivada <strong>T'(t)</strong> nos dice exactamente cuántos grados por minuto está subiendo en el instante <em>t</em>.</p>
+          <p>Geométricamente, la derivada equivale a la <span class="highlight hl-orange">pendiente de la recta tangente</span> a la curva en ese punto. Cuando la curva es muy inclinada (inicio), la derivada es grande. Cuando la curva se aplana (al final), la derivada se acerca a cero.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box orange">
+      <div class="concept-icon">💡</div>
+      <div class="concept-text">
+        <h4>Conexión con la derivada</h4>
+        <p>La derivada de T(t) en el instante t<sub>0</sub> es el límite del cociente <strong>ΔT/Δt</strong> cuando el intervalo de tiempo se hace infinitamente pequeño. Es decir, mide cuánto cambia la temperatura exactamente en ese momento, no en promedio.</p>
+      </div>
+    </div>
+
+  </div>
+</article>
+
+<!-- ═══════════════════════ CASO B ═══════════════════════ -->
+<article class="case-card" id="caso-b">
+  <div class="case-header green">
+    <div class="case-icon green">🌱</div>
+    <div class="case-header-text">
+      <div class="case-label green">Caso B</div>
+      <div class="case-title">La altura de una planta que crece diariamente</div>
+    </div>
+  </div>
+  <div class="case-body">
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Día</div>
+        <div class="metric-val mv-green" id="b-day">0</div>
+        <div class="metric-unit">días</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Altura</div>
+        <div class="metric-val mv-green" id="b-height">2.0</div>
+        <div class="metric-unit">centímetros</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Crecimiento</div>
+        <div class="metric-val mv-green" id="b-rate">—</div>
+        <div class="metric-unit">cm / día</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-wrap">
+        <div class="chart-title">Altura vs Días</div>
+        <div class="chart-canvas-wrap"><canvas id="chartB"></canvas></div>
+      </div>
+      <div class="control-panel">
+        <div class="control-title">Panel de control</div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Día seleccionado</span>
+            <span class="slider-value sv-green" id="b-slider-val">Día 0</span>
+          </div>
+          <input type="range" class="green" id="sliderB" min="0" max="30" value="0" step="1"
+                 oninput="updateB(this.value)">
+        </div>
+        <button class="play-btn green" id="btnB" onclick="togglePlay('B')">▶ Reproducir animación</button>
+        <div class="tangent-box green" id="tangent-b">
+          <span class="tangent-icon">📐</span>
+          <div class="tangent-text">
+            <strong>Pendiente de la tangente (derivada)</strong>
+            <span id="tangent-b-text">Mueve el control para ver la velocidad de crecimiento ese día.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Preguntas de análisis</span></div>
+    <div class="questions">
+      <div class="q-item">
+        <div class="q-header green" onclick="toggleQ(this)">
+          <div class="q-number qn-green">1</div>
+          <div class="q-question">¿En qué momento crece más rápido la planta?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>La planta crece más rápido aproximadamente entre el <span class="highlight hl-green">día 10 y el día 18</span>, que es su fase de crecimiento activo. En esa etapa, las células se dividen aceleradamente y los tallos se alargan con mayor velocidad.</p>
+          <p>Antes de ese período, la planta está adaptando sus raíces al suelo (crecimiento lento). Después, se estabiliza cuando alcanza la madurez y el crecimiento se desacelera progresivamente.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header green" onclick="toggleQ(this)">
+          <div class="q-number qn-green">2</div>
+          <div class="q-question">¿Por qué es útil conocer el crecimiento en un día específico?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>En agricultura y biología, conocer la <span class="highlight hl-green">tasa de crecimiento diaria</span> permite detectar si una planta está recibiendo suficiente agua, luz o nutrientes. Si la derivada es muy baja cuando debería ser alta, es señal de estrés.</p>
+          <p>También es útil en experimentos: si aplicas un fertilizante el día 8, podrías medir si la derivada (velocidad de crecimiento) aumentó en los días siguientes como respuesta al tratamiento.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header green" onclick="toggleQ(this)">
+          <div class="q-number qn-green">3</div>
+          <div class="q-question">¿Cómo se relaciona este crecimiento con la derivada?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>La altura sigue una función sigmoidal: <span class="formula-chip">H(t) = 30 / (1 + e^(−0.35·(t−15))) + 2</span>. Su derivada <strong>H'(t)</strong> representa exactamente cuántos centímetros crece la planta en un instante determinado.</p>
+          <p>La derivada es <span class="highlight hl-green">máxima en el punto de inflexión</span> (alrededor del día 15), que coincide con el momento en que la curva cambia de ser cóncava hacia arriba a ser cóncava hacia abajo — el período de crecimiento más vigoroso.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box green">
+      <div class="concept-icon">💡</div>
+      <div class="concept-text">
+        <h4>Conexión con la derivada</h4>
+        <p>Mientras que el <em>promedio</em> de crecimiento en 30 días es un solo número, la derivada nos da un valor diferente para cada día — una "fotografía instantánea" del ritmo de crecimiento. Eso hace a la derivada mucho más informativa.</p>
+      </div>
+    </div>
+
+  </div>
+</article>
+
+<!-- ═══════════════════════ CASO C ═══════════════════════ -->
+<article class="case-card" id="caso-c">
+  <div class="case-header blue">
+    <div class="case-icon blue">💧</div>
+    <div class="case-header-text">
+      <div class="case-label blue">Caso C</div>
+      <div class="case-title">La cantidad de agua en un tanque que se vacía</div>
+    </div>
+  </div>
+  <div class="case-body">
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Tiempo</div>
+        <div class="metric-val mv-blue" id="c-time">0</div>
+        <div class="metric-unit">minutos</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Agua restante</div>
+        <div class="metric-val mv-blue" id="c-water">1000</div>
+        <div class="metric-unit">litros</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Flujo de salida</div>
+        <div class="metric-val mv-blue" id="c-rate">—</div>
+        <div class="metric-unit">L / min</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-wrap">
+        <div class="chart-title">Volumen de agua vs Tiempo</div>
+        <div class="chart-canvas-wrap"><canvas id="chartC"></canvas></div>
+      </div>
+      <div class="control-panel">
+        <div class="control-title">Panel de control</div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Tiempo (minutos)</span>
+            <span class="slider-value sv-blue" id="c-slider-val">0 min</span>
+          </div>
+          <input type="range" class="blue" id="sliderC" min="0" max="40" value="0" step="0.5"
+                 oninput="updateC(this.value)">
+        </div>
+        <button class="play-btn blue" id="btnC" onclick="togglePlay('C')">▶ Reproducir animación</button>
+        <div class="tangent-box blue" id="tangent-c">
+          <span class="tangent-icon">📐</span>
+          <div class="tangent-text">
+            <strong>Pendiente de la tangente (derivada)</strong>
+            <span id="tangent-c-text">Mueve el control para ver el flujo de salida en ese instante.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Preguntas de análisis</span></div>
+    <div class="questions">
+      <div class="q-item">
+        <div class="q-header blue" onclick="toggleQ(this)">
+          <div class="q-number qn-blue">1</div>
+          <div class="q-question">¿Cuándo cambia más rápido la cantidad de agua?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>La cantidad de agua disminuye <span class="highlight hl-blue">más rápido al principio</span>, cuando el tanque está lleno. Esto ocurre porque la presión hidrostática es mayor: cuanto más agua hay arriba, mayor es la fuerza que empuja el líquido hacia afuera por el orificio.</p>
+          <p>Conforme el tanque se vacía, la presión disminuye y el flujo se reduce progresivamente. Este fenómeno sigue la <em>Ley de Torricelli</em> y da como resultado una curva cuadrática que se aplana hacia el final.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header blue" onclick="toggleQ(this)">
+          <div class="q-number qn-blue">2</div>
+          <div class="q-question">¿Por qué es útil medir el cambio en un instante específico?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>En ingeniería hidráulica, conocer el <span class="highlight hl-blue">flujo instantáneo</span> es esencial para diseñar sistemas de bombeo: necesitas saber cuántos litros por minuto sale del tanque exactamente en el momento <em>t</em> para calibrar el reemplazo del agua.</p>
+          <p>También permite predecir cuándo se vaciará el tanque con precisión, lo cual es crítico en sistemas de riego, plantas de tratamiento de agua y emergencias contra incendios, donde el tiempo importa.</p>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-header blue" onclick="toggleQ(this)">
+          <div class="q-number qn-blue">3</div>
+          <div class="q-question">¿Cómo se relaciona esta situación con el concepto de derivada?</div>
+          <div class="q-arrow">▼</div>
+        </div>
+        <div class="q-answer">
+          <p>El volumen sigue la función: <span class="formula-chip">V(t) = 1000·(1 − t/40)²</span>. La derivada <strong>V'(t)</strong> indica cuántos litros salen por minuto en exactamente el instante <em>t</em>. Nótese que la derivada es <span class="highlight hl-blue">negativa</span>, porque el volumen disminuye.</p>
+          <p>La pendiente de la tangente a la curva en cada punto nos da esa tasa de vaciado. Al inicio la tangente es muy inclinada (hacia abajo), mientras al final es casi horizontal — reflejo de que el agua sale cada vez más despacio.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box blue">
+      <div class="concept-icon">💡</div>
+      <div class="concept-text">
+        <h4>Conexión con la derivada</h4>
+        <p>La derivada aquí tiene signo <strong>negativo</strong> porque el volumen va disminuyendo. Esto ilustra que la derivada no solo mide <em>qué tan rápido</em> cambia algo, sino también <em>en qué dirección</em> — un detalle fundamental del cálculo diferencial.</p>
+      </div>
+    </div>
+
+  </div>
+</article>
+
+</main>
+
+<footer>
+  <strong>La Derivada en la Vida Real</strong> · Material didáctico de Cálculo Diferencial<br>
+  Las funciones utilizadas son T(t) = 250−230e<sup>−0.15t</sup> · H(t) = 30/(1+e<sup>−0.35(t−15)</sup>)+2 · V(t) = 1000(1−t/40)²
+</footer>
+
+<script>
+/* ─── UTILITY ─── */
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function toggleQ(header) {
+  const answer = header.nextElementSibling;
+  const arrow  = header.querySelector('.q-arrow');
+  answer.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+/* ─── FUNCTIONS ─── */
+const T = t => 250 - 230 * Math.exp(-0.15 * t);
+const dT = t => 230 * 0.15 * Math.exp(-0.15 * t);
+
+const H = t => 30 / (1 + Math.exp(-0.35 * (t - 15))) + 2;
+const dH = t => {
+  const e = Math.exp(-0.35 * (t - 15));
+  return 30 * 0.35 * e / Math.pow(1 + e, 2);
+};
+
+const V  = t => 1000 * Math.pow(1 - t / 40, 2);
+const dV = t => -50 * (1 - t / 40);
+
+/* ─── GENERATE DATA POINTS ─── */
+function range(start, end, step) {
+  const arr = [];
+  for (let i = start; i <= end; i += step) arr.push(+i.toFixed(2));
+  return arr;
+}
+
+const timeA = range(0, 30, 0.5);
+const timeB = range(0, 30, 1);
+const timeC = range(0, 40, 0.5);
+
+/* ─── CHART DEFAULTS ─── */
+const baseOptions = (xLabel, yLabel, color) => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 0 },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      callbacks: {
+        label: ctx => `${yLabel}: ${ctx.parsed.y.toFixed(2)}`
+      }
+    }
+  },
+  scales: {
+    x: {
+      title: { display: true, text: xLabel, color: '#6B6B6B', font: { size: 11 } },
+      grid: { color: 'rgba(0,0,0,0.05)' },
+      ticks: { color: '#6B6B6B', font: { size: 10 }, maxTicksLimit: 8 }
+    },
+    y: {
+      title: { display: true, text: yLabel, color: '#6B6B6B', font: { size: 11 } },
+      grid: { color: 'rgba(0,0,0,0.05)' },
+      ticks: { color: '#6B6B6B', font: { size: 10 } }
+    }
+  }
+});
+
+/* ─── CREATE CHARTS ─── */
+const chartA = new Chart(document.getElementById('chartA'), {
+  type: 'line',
+  data: {
+    labels: timeA,
+    datasets: [
+      {
+        label: 'Temperatura',
+        data: timeA.map(T),
+        borderColor: '#E8700A',
+        backgroundColor: 'rgba(232,112,10,0.08)',
+        borderWidth: 2.5,
+        pointRadius: 0,
+        tension: 0.4,
+        fill: true
+      },
+      {
+        label: 'Tangente',
+        data: [],
+        borderColor: '#E8700A',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: [8, 0, 0],
+        pointBackgroundColor: '#E8700A',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: false
+      }
+    ]
+  },
+  options: baseOptions('Tiempo (min)', 'Temperatura (°C)', '#E8700A')
+});
+
+const chartB = new Chart(document.getElementById('chartB'), {
+  type: 'line',
+  data: {
+    labels: timeB,
+    datasets: [
+      {
+        label: 'Altura',
+        data: timeB.map(H),
+        borderColor: '#3A7D44',
+        backgroundColor: 'rgba(58,125,68,0.08)',
+        borderWidth: 2.5,
+        pointRadius: 0,
+        tension: 0.4,
+        fill: true
+      },
+      {
+        label: 'Tangente',
+        data: [],
+        borderColor: '#3A7D44',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: [8, 0, 0],
+        pointBackgroundColor: '#3A7D44',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: false
+      }
+    ]
+  },
+  options: baseOptions('Días', 'Altura (cm)', '#3A7D44')
+});
+
+const chartC = new Chart(document.getElementById('chartC'), {
+  type: 'line',
+  data: {
+    labels: timeC,
+    datasets: [
+      {
+        label: 'Agua',
+        data: timeC.map(V),
+        borderColor: '#1B6CA8',
+        backgroundColor: 'rgba(27,108,168,0.08)',
+        borderWidth: 2.5,
+        pointRadius: 0,
+        tension: 0.2,
+        fill: true
+      },
+      {
+        label: 'Tangente',
+        data: [],
+        borderColor: '#1B6CA8',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: [8, 0, 0],
+        pointBackgroundColor: '#1B6CA8',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: false
+      }
+    ]
+  },
+  options: baseOptions('Tiempo (min)', 'Agua (litros)', '#1B6CA8')
+});
+
+/* ─── TANGENT LINE HELPER ─── */
+function tangentPoints(t0, f, df, domain, span) {
+  const y0 = f(t0);
+  const m  = df(t0);
+  const t1 = t0 - span;
+  const t2 = t0 + span;
+  return [
+    { x: t1, y: y0 + m * (t1 - t0) },
+    { x: t0, y: y0 },
+    { x: t2, y: y0 + m * (t2 - t0) }
+  ];
+}
+
+function applyTangent(chart, t0, f, df, domainMax, span) {
+  const pts = tangentPoints(t0, f, df, domainMax, span);
+  chart.data.datasets[1].data = pts;
+  chart.data.datasets[1].labels = pts.map(p => p.x);
+  // Use parsed x for scatter-like override
+  chart.data.datasets[1] = {
+    ...chart.data.datasets[1],
+    data: pts.map(p => p.y),
+    // Store as custom field for x positions
+  };
+  // Actually let's use a simpler approach with index labels
+  // We'll just set labels to full domain and put NaN everywhere except near t0
+  const domainArr = chart.data.labels;
+  const tangData = domainArr.map(x => {
+    const xf = parseFloat(x);
+    const y = df(t0) * (xf - t0) + f(t0);
+    if (xf < t0 - span || xf > t0 + span) return null;
+    return +y.toFixed(3);
+  });
+  chart.data.datasets[1].data = tangData;
+  chart.data.datasets[1].pointRadius = domainArr.map(x => Math.abs(parseFloat(x) - t0) < 0.26 ? 8 : 0);
+  chart.update('none');
+}
+
+/* ─── UPDATE FUNCTIONS ─── */
+function updateA(val) {
+  val = parseFloat(val);
+  document.getElementById('a-slider-val').textContent = val + ' min';
+  document.getElementById('a-time').textContent = val.toFixed(1);
+  document.getElementById('a-temp').textContent = T(val).toFixed(1);
+  const rate = dT(val);
+  document.getElementById('a-rate').textContent = rate.toFixed(2);
+  document.getElementById('tangent-a-text').textContent =
+    `En t = ${val.toFixed(1)} min, la temperatura sube a razón de ${rate.toFixed(2)} °C/min. ` +
+    (rate > 15 ? 'El horno se está calentando muy rápido.' :
+     rate > 5  ? 'El calentamiento está moderándose.' :
+                 'El horno casi alcanzó su temperatura máxima.');
+  applyTangent(chartA, val, T, dT, 30, 4);
+}
+
+function updateB(val) {
+  val = parseInt(val);
+  document.getElementById('b-slider-val').textContent = 'Día ' + val;
+  document.getElementById('b-day').textContent = val;
+  document.getElementById('b-height').textContent = H(val).toFixed(1);
+  const rate = dH(val);
+  document.getElementById('b-rate').textContent = rate.toFixed(2);
+  document.getElementById('tangent-b-text').textContent =
+    `El día ${val}, la planta crece ${rate.toFixed(2)} cm/día. ` +
+    (rate > 2.5 ? 'Fase de crecimiento activo — máximo vigor.' :
+     rate > 1.0 ? 'Crecimiento moderado.' :
+                  'Crecimiento lento, la planta se estabiliza.');
+  applyTangent(chartB, val, H, dH, 30, 3);
+}
+
+function updateC(val) {
+  val = parseFloat(val);
+  document.getElementById('c-slider-val').textContent = val + ' min';
+  document.getElementById('c-time').textContent = val.toFixed(1);
+  const water = Math.max(0, V(val));
+  document.getElementById('c-water').textContent = water.toFixed(0);
+  const rate = dV(Math.min(val, 39.9));
+  document.getElementById('c-rate').textContent = rate.toFixed(2);
+  document.getElementById('tangent-c-text').textContent =
+    `En t = ${val.toFixed(1)} min, salen ${Math.abs(rate).toFixed(2)} L/min del tanque. ` +
+    (Math.abs(rate) > 35 ? 'El flujo es muy alto — el tanque está casi lleno.' :
+     Math.abs(rate) > 15 ? 'El flujo es moderado.' :
+                            'El flujo se reduce — queda poca agua.');
+  applyTangent(chartC, val, V, dV, 40, 5);
+}
+
+/* initialize */
+updateA(0);
+updateB(0);
+updateC(0);
+
+/* ─── PLAY ANIMATION ─── */
+let timers = { A: null, B: null, C: null };
+let playState = { A: false, B: false, C: false };
+
+function togglePlay(id) {
+  if (playState[id]) {
+    stopPlay(id);
+  } else {
+    startPlay(id);
+  }
+}
+
+function startPlay(id) {
+  playState[id] = true;
+  const btn = document.getElementById('btn' + id);
+  btn.textContent = '⏸ Pausar';
+
+  const sliders = { A: document.getElementById('sliderA'), B: document.getElementById('sliderB'), C: document.getElementById('sliderC') };
+  const maxVals = { A: 30, B: 30, C: 40 };
+  const steps   = { A: 0.5, B: 1, C: 0.5 };
+  const updaters = { A: updateA, B: updateB, C: updateC };
+
+  let cur = parseFloat(sliders[id].value);
+  if (cur >= maxVals[id]) { sliders[id].value = 0; cur = 0; }
+
+  timers[id] = setInterval(() => {
+    cur = +(cur + steps[id]).toFixed(2);
+    if (cur > maxVals[id]) { stopPlay(id); return; }
+    sliders[id].value = cur;
+    updaters[id](cur);
+  }, 80);
+}
+
+function stopPlay(id) {
+  clearInterval(timers[id]);
+  playState[id] = false;
+  document.getElementById('btn' + id).textContent = '▶ Reproducir animación';
+}
+</script>
+</body>
+</html>
